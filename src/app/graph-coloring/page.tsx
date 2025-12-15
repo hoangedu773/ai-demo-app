@@ -82,7 +82,7 @@ export default function GraphColoringPage() {
 
         const w = canvas.width, h = canvas.height;
         const cx = w / 2, cy = h / 2;
-        const r = Math.min(cx, cy) - 50;
+        const r = Math.min(cx, cy) - 40;
 
         ctx.clearRect(0, 0, w, h);
 
@@ -112,24 +112,25 @@ export default function GraphColoringPage() {
         });
 
         // Draw nodes
+        const nodeRadius = Math.min(24, 150 / graph.length);
         positions.forEach((pos, i) => {
             const color = i < coloredCount && colors[i] ? COLORS[colors[i] - 1] : "#64748b";
 
             ctx.beginPath();
-            ctx.arc(pos.x + 2, pos.y + 2, 28, 0, 2 * Math.PI);
+            ctx.arc(pos.x + 2, pos.y + 2, nodeRadius, 0, 2 * Math.PI);
             ctx.fillStyle = "rgba(0,0,0,0.3)";
             ctx.fill();
 
             ctx.beginPath();
-            ctx.arc(pos.x, pos.y, 28, 0, 2 * Math.PI);
+            ctx.arc(pos.x, pos.y, nodeRadius, 0, 2 * Math.PI);
             ctx.fillStyle = color;
             ctx.fill();
             ctx.strokeStyle = i < coloredCount ? "#fff" : "#94a3b8";
-            ctx.lineWidth = 3;
+            ctx.lineWidth = 2;
             ctx.stroke();
 
             ctx.fillStyle = "#fff";
-            ctx.font = "bold 16px sans-serif";
+            ctx.font = `bold ${Math.min(14, 80 / graph.length)}px sans-serif`;
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
             ctx.fillText(String(i), pos.x, pos.y);
@@ -137,26 +138,43 @@ export default function GraphColoringPage() {
     };
 
     return (
-        <div className="min-h-screen p-4">
-            <header className="max-w-5xl mx-auto mb-8">
-                <Link href="/"><Button variant="outline" className="mb-4">← Quay lại</Button></Link>
-                <h1 className="text-4xl font-bold text-white mb-2 text-center">🎨 Graph Coloring</h1>
-                <p className="text-slate-400 text-center">Tô màu đồ thị sao cho 2 đỉnh kề nhau không cùng màu</p>
+        <div className="min-h-screen p-3 md:p-4">
+            <header className="max-w-5xl mx-auto mb-4 md:mb-8">
+                <Link href="/">
+                    <Button variant="outline" className="mb-3 md:mb-4 text-sm active:scale-95 transition-transform">
+                        ← Quay lại
+                    </Button>
+                </Link>
+                <h1 className="text-2xl md:text-4xl font-bold text-white mb-1 md:mb-2 text-center">
+                    🎨 Graph Coloring
+                </h1>
+                <p className="text-slate-400 text-center text-sm md:text-base px-4">
+                    Tô màu đồ thị sao cho 2 đỉnh kề nhau không cùng màu
+                </p>
             </header>
 
-            <main className="max-w-5xl mx-auto grid md:grid-cols-2 gap-6">
-                <Card className="bg-slate-800/50 border-slate-700">
-                    <CardHeader><CardTitle className="text-white">⚙️ Cài đặt</CardTitle></CardHeader>
-                    <CardContent className="space-y-4">
+            <main className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+                {/* Controls */}
+                <Card className="bg-slate-800/50 border-slate-700 backdrop-blur-sm">
+                    <CardHeader className="pb-2 md:pb-4">
+                        <CardTitle className="text-white text-lg md:text-xl">⚙️ Cài đặt</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-3 md:space-y-4">
                         <div>
-                            <Label className="text-slate-300">Số đỉnh: {vertices}</Label>
-                            <Slider value={[vertices]} onValueChange={(v) => setVertices(v[0])} min={4} max={10} className="mt-2" />
+                            <Label className="text-slate-300 text-sm">Số đỉnh: {vertices}</Label>
+                            <Slider
+                                value={[vertices]}
+                                onValueChange={(v) => setVertices(v[0])}
+                                min={4}
+                                max={10}
+                                className="mt-2"
+                            />
                         </div>
 
                         <div>
-                            <Label className="text-slate-300">Thuật toán</Label>
+                            <Label className="text-slate-300 text-sm">Thuật toán</Label>
                             <Select value={algorithm} onValueChange={setAlgorithm}>
-                                <SelectTrigger className="bg-slate-700 border-slate-600 text-white mt-1">
+                                <SelectTrigger className="bg-slate-700 border-slate-600 text-white mt-1 h-10">
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -167,38 +185,75 @@ export default function GraphColoringPage() {
                         </div>
 
                         {algorithm === "backtrack" && (
-                            <div>
-                                <Label className="text-slate-300">Số màu tối đa: {maxColors}</Label>
-                                <Slider value={[maxColors]} onValueChange={(v) => setMaxColors(v[0])} min={2} max={8} className="mt-2" />
+                            <div className="animate-fade-in">
+                                <Label className="text-slate-300 text-sm">Số màu tối đa: {maxColors}</Label>
+                                <Slider
+                                    value={[maxColors]}
+                                    onValueChange={(v) => setMaxColors(v[0])}
+                                    min={2}
+                                    max={8}
+                                    className="mt-2"
+                                />
                             </div>
                         )}
 
                         <div className="flex gap-2">
-                            <Button onClick={generateGraph} variant="outline" className="flex-1" disabled={loading}>🎲 Random</Button>
-                            <Button onClick={colorGraph} disabled={loading} className="flex-1 bg-gradient-to-r from-green-500 to-emerald-500">
+                            <Button
+                                onClick={generateGraph}
+                                variant="outline"
+                                className="flex-1 text-sm active:scale-95 transition-transform"
+                                disabled={loading}
+                            >
+                                🎲 Random
+                            </Button>
+                            <Button
+                                onClick={colorGraph}
+                                disabled={loading}
+                                className="flex-1 text-sm bg-gradient-to-r from-green-500 to-emerald-500 active:scale-95 transition-transform"
+                            >
                                 {loading ? "Đang tô..." : "🎨 Tô màu"}
                             </Button>
                         </div>
 
-                        {error && <div className="p-3 bg-red-500/20 border border-red-500 rounded text-red-400">{error}</div>}
+                        {error && (
+                            <div className="p-3 bg-red-500/20 border border-red-500 rounded text-red-400 text-sm animate-shake">
+                                ❌ {error}
+                            </div>
+                        )}
+
                         {success && coloredCount === colors.length && (
-                            <>
-                                <div className="p-3 bg-green-500/20 border border-green-500 rounded text-green-400">✓ Tô màu thành công!</div>
-                                <div className="flex flex-wrap gap-2">
+                            <div className="space-y-3 animate-fade-in">
+                                <div className="p-3 bg-green-500/20 border border-green-500 rounded text-green-400 text-sm">
+                                    ✓ Tô màu thành công! (Dùng {Math.max(...colors)} màu)
+                                </div>
+                                <div className="flex flex-wrap gap-1.5">
                                     {colors.map((c, i) => (
-                                        <div key={i} className="w-10 h-10 rounded-lg flex items-center justify-center text-white font-bold"
-                                            style={{ backgroundColor: COLORS[c - 1] }}>{i}</div>
+                                        <div
+                                            key={i}
+                                            className="w-8 h-8 md:w-10 md:h-10 rounded-lg flex items-center justify-center text-white font-bold text-xs md:text-sm shadow-lg transform hover:scale-110 transition-transform"
+                                            style={{ backgroundColor: COLORS[c - 1] }}
+                                        >
+                                            {i}
+                                        </div>
                                     ))}
                                 </div>
-                            </>
+                            </div>
                         )}
                     </CardContent>
                 </Card>
 
-                <Card className="bg-slate-800/50 border-slate-700">
-                    <CardHeader><CardTitle className="text-white">📊 Đồ thị</CardTitle></CardHeader>
+                {/* Graph Canvas */}
+                <Card className="bg-slate-800/50 border-slate-700 backdrop-blur-sm">
+                    <CardHeader className="pb-2 md:pb-4">
+                        <CardTitle className="text-white text-lg md:text-xl">📊 Đồ thị</CardTitle>
+                    </CardHeader>
                     <CardContent className="flex justify-center">
-                        <canvas ref={canvasRef} width={400} height={400} className="bg-slate-900 rounded-lg" />
+                        <canvas
+                            ref={canvasRef}
+                            width={320}
+                            height={320}
+                            className="bg-slate-900 rounded-lg w-full max-w-[320px] aspect-square"
+                        />
                     </CardContent>
                 </Card>
             </main>
